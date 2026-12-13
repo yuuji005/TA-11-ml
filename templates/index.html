@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioANN — Prediksi Risiko Penyakit Jantung</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-card: #1c2128;
+      --border-color: #30363d;
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .brand p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .model-meta {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-pill strong {
+      color: var(--text-primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    input, select {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.62rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 1.4rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .prob-value {
+      font-size: 2.75rem;
+      font-weight: 800;
+      margin: 0.4rem 0;
+      letter-spacing: -0.03em;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .status-normal {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.9rem 0;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.5s ease, background-color 0.3s ease;
+    }
+
+    .advice-text {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      text-align: left;
+      background: var(--bg-primary);
+      padding: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .arch-info {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .arch-info code {
+      display: block;
+      margin-top: 0.4rem;
+      background: var(--bg-primary);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>CardioANN <span class="badge">Artificial Neural Network</span></h1>
+        <p>Sistem Prediksi Risiko Penyakit Jantung Berbasis Deep Learning (TA-11 Pembelajaran Mesin)</p>
+      </div>
+      <div class="model-meta">
+        <div class="meta-pill">Akurasi Uji: <strong>{{ metrics.accuracy or '86.41' }}%</strong></div>
+        <div class="meta-pill">Dataset: <strong>918 Pasien</strong></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Parameter Klinis Pasien</h2>
+          <div class="preset-btns">
+            <button type="button" class="btn-preset" onclick="fillPreset('normal')">Contoh Sehat</button>
+            <button type="button" class="btn-preset" onclick="fillPreset('risk')">Contoh Berisiko</button>
+          </div>
+        </div>
+
+        <form id="predictForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="Age">Usia (Tahun)</label>
+              <input type="number" id="Age" name="Age" min="18" max="100" value="45" required />
+            </div>
+
+            <div class="form-group">
+              <label for="Sex">Jenis Kelamin</label>
+              <select id="Sex" name="Sex">
+                <option value="M">Laki-laki (M)</option>
+                <option value="F">Perempuan (F)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ChestPainType">Tipe Nyeri Dada</label>
+              <select id="ChestPainType" name="ChestPainType">
+                <option value="ATA">ATA (Atypical Angina)</option>
+                <option value="NAP">NAP (Non-Anginal Pain)</option>
+                <option value="ASY">ASY (Asymptomatic)</option>
+                <option value="TA">TA (Typical Angina)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="RestingBP">Tekanan Darah Istirahat (mm Hg)</label>
+              <input type="number" id="RestingBP" name="RestingBP" min="70" max="220" value="125" required />
+            </div>
+
+            <div class="form-group">
+              <label for="Cholesterol">Kolesterol Serum (mg/dl)</label>
+              <input type="number" id="Cholesterol" name="Cholesterol" min="80" max="600" value="210" required />
+            </div>
+
+            <div class="form-group">
+              <label for="FastingBS">Gula Darah Puasa &gt; 120 mg/dl</label>
+              <select id="FastingBS" name="FastingBS">
+                <option value="0">Tidak (0)</option>
+                <option value="1">Ya (1)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="RestingECG">Hasil Elektrokardiogram (ECG)</label>
+              <select id="RestingECG" name="RestingECG">
+                <option value="Normal">Normal</option>
+                <option value="ST">ST (Kelainan Gelombang ST-T)</option>
+                <option value="LVH">LVH (Hipertrofi Ventrikel Kiri)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="MaxHR">Detak Jantung Maksimal (bpm)</label>
+              <input type="number" id="MaxHR" name="MaxHR" min="60" max="220" value="160" required />
+            </div>
+
+            <div class="form-group">
+              <label for="ExerciseAngina">Angina Akibat Olahraga</label>
+              <select id="ExerciseAngina" name="ExerciseAngina">
+                <option value="N">Tidak (N)</option>
+                <option value="Y">Ya (Y)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="Oldpeak">Oldpeak (Depresi ST)</label>
+              <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-3" max="7" value="0.2" required />
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="ST_Slope">Kemiringan Segmen ST (ST_Slope)</label>
+              <select id="ST_Slope" name="ST_Slope">
+                <option value="Up">Up (Meningkat / Normal)</option>
+                <option value="Flat">Flat (Datar)</option>
+                <option value="Down">Down (Menurun)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">Analisis Risiko dengan ANN</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Hasil Inferensi Model</h2>
+        </div>
+
+        <div class="result-box">
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">Probabilitas Risiko Penyakit Jantung</div>
+          <div class="prob-value" id="probDisplay">--%</div>
+          <div id="statusBadge" class="status-pill status-normal">Menunggu Input</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="advice-text" id="adviceBox">
+          Masukkan parameter klinis pasien pada formulir di samping atau gunakan tombol <strong>Contoh Sehat</strong> / <strong>Contoh Berisiko</strong>, lalu klik <strong>Analisis Risiko dengan ANN</strong>.
+        </div>
+
+        <div class="arch-info">
+          <strong>Arsitektur Jaringan Saraf Tiruan:</strong>
+          <code>{{ metrics.architecture or 'Input (20) -> Dense (32, ReLU) -> Dense (16, ReLU) -> Output (1, Sigmoid)' }}</code>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Dikembangkan oleh <strong>Fahriansyah Putra (301240024)</strong> — Teknik Informatika, Universitas Bale Bandung
+    </footer>
+  </div>
+
+  <script>
+    function fillPreset(type) {
+      if (type === 'normal') {
+        document.getElementById('Age').value = 39;
+        document.getElementById('Sex').value = 'F';
+        document.getElementById('ChestPainType').value = 'NAP';
+        document.getElementById('RestingBP').value = 118;
+        document.getElementById('Cholesterol').value = 195;
+        document.getElementById('FastingBS').value = '0';
+        document.getElementById('RestingECG').value = 'Normal';
+        document.getElementById('MaxHR').value = 172;
+        document.getElementById('ExerciseAngina').value = 'N';
+        document.getElementById('Oldpeak').value = 0.0;
+        document.getElementById('ST_Slope').value = 'Up';
+      } else {
+        document.getElementById('Age').value = 61;
+        document.getElementById('Sex').value = 'M';
+        document.getElementById('ChestPainType').value = 'ASY';
+        document.getElementById('RestingBP').value = 152;
+        document.getElementById('Cholesterol').value = 286;
+        document.getElementById('FastingBS').value = '1';
+        document.getElementById('RestingECG').value = 'ST';
+        document.getElementById('MaxHR').value = 112;
+        document.getElementById('ExerciseAngina').value = 'Y';
+        document.getElementById('Oldpeak').value = 2.4;
+        document.getElementById('ST_Slope').value = 'Flat';
+      }
+    }
+
+    document.getElementById('predictForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memproses Forward Propagation...';
+
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          const prob = data.probability;
+          document.getElementById('probDisplay').textContent = prob.toFixed(2) + '%';
+
+          const badge = document.getElementById('statusBadge');
+          const bar = document.getElementById('progressBar');
+          badge.textContent = data.risk_level;
+          bar.style.width = Math.min(100, Math.max(4, prob)) + '%';
+
+          if (data.prediction === 1) {
+            badge.className = 'status-pill status-danger';
+            bar.style.backgroundColor = '#ef4444';
+          } else {
+            badge.className = 'status-pill status-normal';
+            bar.style.backgroundColor = '#10b981';
+          }
+
+          document.getElementById('adviceBox').textContent = data.advice;
+        } else {
+          alert('Terjadi kesalahan: ' + data.error);
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analisis Risiko dengan ANN';
+      }
+    });
+  </script>
+</body>
+</html>
